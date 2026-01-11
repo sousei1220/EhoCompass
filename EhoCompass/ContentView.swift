@@ -9,13 +9,19 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        TabView {
+            CompassView()
+                .tabItem {
+                    Image(systemName: "location.north.line")
+                    Text("恵方")
+                }
+
+            KnowledgeView()
+                .tabItem {
+                    Image(systemName: "book")
+                    Text("知識")
+                }
         }
-        .padding()
     }
 }
 
