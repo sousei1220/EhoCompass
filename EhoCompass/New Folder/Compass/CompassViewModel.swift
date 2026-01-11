@@ -39,11 +39,18 @@ final class CompassViewModel: NSObject, ObservableObject {
         requestAuthorizationIfNeeded()
         guard CLLocationManager.headingAvailable() else {
             isAvailable = false
-            errorMessage = "このデバイスではコンパスが利用できません"
+            errorMessage = "お使いのデバイスでは方位情報が利用できません"
             return
         }
+        // 認可状態に応じた案内（locationManagerDidChangeAuthorization と同等のロジック）
+        switch CLLocationManager.authorizationStatus() {
+        case .denied, .restricted:
+            errorMessage = "位置情報の許可をしていただくと方位の精度が向上します"
+        default:
+            errorMessage = nil
+        }
+        
         isAvailable = true
-        errorMessage = nil
         locationManager.startUpdatingHeading()
     }
 
@@ -62,12 +69,24 @@ final class CompassViewModel: NSObject, ObservableObject {
         // デバイスがヘディング取得に対応しているかどうかを反映
         isAvailable = CLLocationManager.headingAvailable()
     }
+
+    private func normalizeHeading(_ value: CLLocationDirection) -> CLLocationDirection {
+        var h = value.truncatingRemainder(dividingBy: 360)
+        if h < 0 {
+            h += 360
+        }
+        if abs(h - 360) < 0.0001 || h >= 359.9999 {
+            h = 0
+        }
+        let rounded = (h * 10).rounded() / 10
+        return rounded
+    }
 }
 
 extension CompassViewModel: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
-        let value = newHeading.trueHeading > 0 ? newHeading.trueHeading : newHeading.magneticHeading
-        heading = fmod(value + 360, 360)
+        let base = newHeading.trueHeading > 0 ? newHeading.trueHeading : newHeading.magneticHeading
+        heading = normalizeHeading(base)
     }
 
     func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool {
@@ -77,12 +96,10 @@ extension CompassViewModel: CLLocationManagerDelegate {
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         switch manager.authorizationStatus {
         case .denied, .restricted:
-            errorMessage = "位置情報の権限がありません"
-            stop()
+            errorMessage = "位置情報の許可をしていただくと方位の精度が向上します"
         default:
             errorMessage = nil
         }
-        refreshAvailability()
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {

@@ -414,7 +414,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = EhoCompass/Info.plist;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "恵方の方角を判定するために方位情報の使用を許可してください";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "位置情報の利用許可がなくても使用できます。許可があれば正確な方位を提供できます。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -448,7 +448,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = EhoCompass/Info.plist;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "恵方の方角を判定するために方位情報の使用を許可してください";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "位置情報の利用許可がなくても使用できます。許可があれば正確な方位を提供できます。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
