@@ -72,14 +72,9 @@ final class CompassViewModel: NSObject, ObservableObject {
 
     private func normalizeHeading(_ value: CLLocationDirection) -> CLLocationDirection {
         var h = value.truncatingRemainder(dividingBy: 360)
-        if h < 0 {
-            h += 360
-        }
-        if abs(h - 360) < 0.0001 || h >= 359.9999 {
-            h = 0
-        }
-        let rounded = (h * 10).rounded() / 10
-        return rounded
+        if h < 0 { h += 360 }
+        // ここで 360 になることはない（常に 0 <= h < 360）
+        return h
     }
 }
 

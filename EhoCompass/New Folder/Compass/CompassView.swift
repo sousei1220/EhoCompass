@@ -11,28 +11,45 @@ struct CompassView: View {
     @StateObject private var viewModel = CompassViewModel()
 
     var body: some View {
+        let angle: Double = 165        // 恵方（南南東）
+        let radius: CGFloat = 100     // 円の半径
+
+        let radian = (angle - 90) * .pi / 180
+
+        let x = cos(radian) * radius
+        let y = sin(radian) * radius
+        
         VStack(spacing: 16) {
             if let message = viewModel.errorMessage {
                 Text(message)
                     .foregroundStyle(.red)
             }
-
-            Text(String(format: "方位: %.0f°", viewModel.heading))
+            
+            let rounded = Int((viewModel.heading).rounded())
+            let display = rounded % 360
+            Text("方位: \(display)°")
                 .font(.largeTitle)
                 .monospacedDigit()
 
-            // Simple visual indicator rotating with heading
             ZStack {
-                Circle()
-                    .strokeBorder(.secondary, lineWidth: 2)
-                    .frame(width: 200, height: 200)
-                Rectangle()
-                    .fill(.blue)
-                    .frame(width: 2, height: 90)
-                    .offset(y: -45)
+                ZStack {
+                    Circle()
+                        .strokeBorder(.secondary, lineWidth: 2)
+                        .frame(width: 200, height: 200)
+                }
+                .rotationEffect(.degrees(viewModel.heading))
+                
+                ZStack {
+                    Text("👹")
+                        .offset(x: x, y: y)
+//                    Image("compass")
+//                        .resizable()
+//                        .scaledToFit()
+//                        .frame(width: 100, height: 100)
+                }
+                .rotationEffect(.degrees(-viewModel.heading))
+
             }
-            .rotationEffect(.degrees(viewModel.heading))
-            .animation(.easeInOut(duration: 0.1), value: viewModel.heading)
 
             if !viewModel.isAvailable {
                 Text("コンパスが利用できない可能性があります")
@@ -40,7 +57,8 @@ struct CompassView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.orange)
         .onAppear { viewModel.start() }
         .onDisappear { viewModel.stop() }
     }
@@ -49,3 +67,4 @@ struct CompassView: View {
 #Preview {
     CompassView()
 }
+
